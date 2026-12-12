@@ -1,27 +1,30 @@
-from flask import Flask, render_template_string
+from flask import Flask, render_template_string, url_for
 
 app = Flask(__name__)
 
-HTML = """
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CPM AKULA</title>
+STYLE = """
 <style>
+* { box-sizing: border-box; }
 body {
     background: #101827;
     color: white;
-    font-family: Arial;
+    font-family: Arial, sans-serif;
     text-align: center;
     padding: 20px;
 }
-h1 { color: #54aaff; }
+h1 { color: #54aaff; margin-top: 30px; }
+p { color: #cbd5e1; }
+.container {
+    max-width: 450px;
+    margin: 35px auto;
+    background: #19263a;
+    padding: 25px;
+    border-radius: 18px;
+}
 button {
     width: 100%;
     padding: 17px;
-    margin: 8px 0;
+    margin: 9px 0;
     border: 0;
     border-radius: 12px;
     background: #263b59;
@@ -29,103 +32,118 @@ button {
     font-size: 17px;
 }
 button:active { background: #376ca5; }
-#result {
-    margin-top: 20px;
-    padding: 18px;
-    background: #19263a;
-    border-radius: 12px;
-}
-input {
-    width: 90%;
-    padding: 12px;
-    margin: 8px;
-    border-radius: 8px;
-}
+a { text-decoration: none; }
+.back { background: #39465a; }
 </style>
-</head>
-<body>
-
-<h1>🦈 CPM AKULA</h1>
-<p>CAR PARKING MULTIPLAYER</p>
-
-<button onclick="show('game')">🚗 CPM1</button>
-<button onclick="show('profile')">👤 Мой профиль</button>
-<button onclick="show('services')">💎 Игровые услуги</button>
-<button onclick="show('subscription')">⭐ Подписка</button>
-<button onclick="show('support')">🛠 Поддержка</button>
-
-<div id="result">Добро пожаловать в CPM AKULA!</div>
-
-<script>
-function show(page) {
-    let result = document.getElementById("result");
-
-    if(page === "game") {
-        result.innerHTML = `
-        <h3>🚗 Car Parking Multiplayer</h3>
-        <p>Выбери нужный раздел.</p>
-        <button onclick="show('services')">Игровые услуги</button>
-        <button onclick="show('profile')">Мой профиль</button>
-        <button onclick="show('home')">Назад</button>`;
-    }
-
-    else if(page === "profile") {
-        result.innerHTML = `
-        <h3>👤 Мой профиль</h3>
-        <p>Для отображения игровых данных потребуется официальное подключение к игре.</p>
-        <button onclick="show('home')">Назад</button>`;
-    }
-
-    else if(page === "services") {
-        result.innerHTML = `
-        <h3>💎 Игровые услуги</h3>
-        <button onclick="service('King Rank')">👑 King Rank</button>
-        <button onclick="service('Автомобили')">🚘 Автомобили</button>
-        <button onclick="service('Игровые деньги')">💰 Игровые деньги</button>
-        <button onclick="service('Одежда')">👕 Одежда</button>
-        <button onclick="service('Эмоции')">😀 Эмоции</button>
-        <button onclick="show('home')">Назад</button>`;
-    }
-
-    else if(page === "subscription") {
-        result.innerHTML = `
-        <h3>⭐ Подписка CPM AKULA</h3>
-        <p>1 день — 60 Stars</p>
-        <p>1 неделя — 300 Stars</p>
-        <p>1 месяц — 1200 Stars</p>
-        <p>1 год — 5000 Stars</p>
-        <p>Оплата доступна через Telegram-бота.</p>
-        <button onclick="show('home')">Назад</button>`;
-    }
-
-    else if(page === "support") {
-        result.innerHTML = `
-        <h3>🛠 Поддержка</h3>
-        <p>Напиши владельцу через Telegram-бота CPM AKULA.</p>
-        <button onclick="show('home')">Назад</button>`;
-    }
-
-    else {
-        result.innerHTML = "Добро пожаловать в CPM AKULA!";
-    }
-}
-
-function service(name) {
-    document.getElementById("result").innerHTML = `
-    <h3>💎 ${name}</h3>
-    <p>Услуга выбрана.</p>
-    <p>Для оформления заявки перейди в Telegram-бота.</p>
-    <button onclick="show('services')">Назад</button>`;
-}
-</script>
-
-</body>
-</html>
 """
+
+def page(title, content):
+    return render_template_string("""
+    <!DOCTYPE html>
+    <html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1">
+        <title>{{ title }} — CPM AKULA</title>
+    """ + STYLE + """
+    </head>
+    <body>
+        <div class="container">
+            <h1>🦈 CPM AKULA</h1>
+            <h2>{{ title }}</h2>
+            {{ content|safe }}
+        </div>
+    </body>
+    </html>
+    """, title=title, content=content)
 
 @app.route("/")
 def home():
-    return render_template_string(HTML)
+    content = """
+    <p>CAR PARKING MULTIPLAYER</p>
+    <a href="/cpm"><button>🚗 CPM1</button></a>
+    <a href="/profile"><button>👤 Мой профиль</button></a>
+    <a href="/services"><button>💎 Игровые услуги</button></a>
+    <a href="/subscription"><button>⭐ Подписка</button></a>
+    <a href="/support"><button>🛠 Поддержка</button></a>
+    """
+    return page("Главная", content)
+
+@app.route("/cpm")
+def cpm():
+    content = """
+    <p>Car Parking Multiplayer</p>
+    <p>Добро пожаловать в игровой раздел!</p>
+    <a href="/services"><button>💎 Игровые услуги</button></a>
+    <a href="/"><button class="back">⬅️ Назад</button></a>
+    """
+    return page("CPM1", content)
+
+@app.route("/profile")
+def profile():
+    content = """
+    <p>👤 Мой профиль</p>
+    <p>Игровые данные пока не подключены.</p>
+    <a href="/"><button class="back">⬅️ Назад</button></a>
+    """
+    return page("Мой профиль", content)
+
+@app.route("/services")
+def services():
+    content = """
+    <p>Выбери нужную услугу:</p>
+    <a href="/service/king"><button>👑 King Rank</button></a>
+    <a href="/service/cars"><button>🚘 Автомобили</button></a>
+    <a href="/service/money"><button>💰 Игровые деньги</button></a>
+    <a href="/service/clothes"><button>👕 Одежда</button></a>
+    <a href="/service/emotions"><button>😀 Эмоции</button></a>
+    <a href="/"><button class="back">⬅️ Назад</button></a>
+    """
+    return page("Игровые услуги", content)
+
+SERVICES = {
+    "king": "👑 King Rank",
+    "cars": "🚘 Автомобили",
+    "money": "💰 Игровые деньги",
+    "clothes": "👕 Одежда",
+    "emotions": "😀 Эмоции"
+}
+
+@app.route("/service/<name>")
+def service(name):
+    title = SERVICES.get(name)
+    if not title:
+        return "Услуга не найдена", 404
+
+    content = f"""
+    <p>{title}</p>
+    <p>Здесь будет оформление заявки.</p>
+    <a href="/services"><button class="back">⬅️ Назад</button></a>
+    """
+    return page("Выбранная услуга", content)
+
+@app.route("/subscription")
+def subscription():
+    content = """
+    <p>⭐ Подписка CPM AKULA</p>
+    <p>1 день — 60 Stars</p>
+    <p>1 неделя — 300 Stars</p>
+    <p>1 месяц — 1200 Stars</p>
+    <p>1 год — 5000 Stars</p>
+    <p>Оплата будет подключена через Telegram-бота.</p>
+    <a href="/"><button class="back">⬅️ Назад</button></a>
+    """
+    return page("Подписка", content)
+
+@app.route("/support")
+def support():
+    content = """
+    <p>🛠 Поддержка CPM AKULA</p>
+    <p>Связь с поддержкой пока не подключена.</p>
+    <a href="/"><button class="back">⬅️ Назад</button></a>
+    """
+    return page("Поддержка", content)
 
 @app.route("/health")
 def health():
